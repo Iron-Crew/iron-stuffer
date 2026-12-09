@@ -192,7 +192,7 @@ button{cursor:pointer}
 .tracking-td-cell.special-col .dofus-cell{opacity:0.55}
 
 /* ── KAMAS ── */
-.kamas-section{width:min(100%,900px)}
+.kamas-section{width:min(100%,60rem)}
 .tracking-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:clamp(16px,1.6vw,28px)}
 .tracking-block-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:0.08em;color:var(--gold-text);display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .tracking-block-title img{width:32px;height:32px;object-fit:contain}
@@ -232,6 +232,7 @@ button{cursor:pointer}
   .brand span,.nav-btn span{display:none}
   .brand{justify-content:center;padding:0 0 22px}
   .nav-btn{justify-content:center}
+  .kamas-input{padding:8px 4px}
 }
 
 /* ── TÉLÉPHONE : menu en bas ── */
@@ -261,6 +262,8 @@ button{cursor:pointer}
   .tracking-th-name{padding:0 8px}
   .kamas-section{width:100%}
   .kamas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kamas-card{padding:10px 8px}
+  .kamas-input{padding:8px 4px;font-size:0.9rem}
   .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
 }
 </style>
@@ -993,15 +996,16 @@ function parseKamas(str){
   return parseInt((str||'').replace(/[^0-9]/g,''))||0;
 }
 
-function setKamas(compteId, val){
+var KAMAS_MAX=999999999999; // par compte (bien en dessous de la limite des nombres exacts en JS)
+
+function setKamas(el){
   var t=getTrackingState();
-  t.kamas[compteId]=Math.min(parseKamas(val),999999999);
+  t.kamas[el.dataset.cid]=Math.min(parseKamas(el.value),KAMAS_MAX);
   saveState();
-  var el=document.getElementById('kamasTotal');
-  if(el){
-    var total=COMPTES.reduce(function(sum,c){ return sum+(t.kamas[c.id]||0); },0);
-    el.textContent=formatKamas(total)+' K';
-  }
+  // La case affiche la valeur réellement enregistrée
+  el.value=formatKamas(t.kamas[el.dataset.cid])+' K';
+  var total=COMPTES.reduce(function(sum,c){ return sum+(t.kamas[c.id]||0); },0);
+  document.getElementById('kamasTotal').textContent=formatKamas(total)+' K';
 }
 
 function cycleAccesCell(pid, accesId){
@@ -1053,10 +1057,10 @@ function renderKamasTab(){
     h+='<div class="kamas-card">';
     h+='<div class="kamas-card-lbl">'+c.name+'</div>';
     h+='<input class="kamas-input" type="text" inputmode="numeric" ';
-    h+='value="'+formatKamas(val)+(val?' K':'')+'" data-cid="'+c.id+'" ';
+    h+='value="'+formatKamas(val)+' K" data-cid="'+c.id+'" ';
     h+='onfocus="this.select()" ';
     h+='oninput="this.value=this.value.replace(/[^0-9]/g,\'\')" ';
-    h+='onchange="setKamas(this.dataset.cid,this.value);this.value=formatKamas(parseKamas(this.value))+String.fromCharCode(32)+String.fromCharCode(75)">';
+    h+='onchange="setKamas(this)">';
     h+='</div>';
   });
   h+='</div></div>';
