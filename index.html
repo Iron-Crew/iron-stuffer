@@ -855,8 +855,9 @@ var ACCES_LIST = [
 ];
 
 var PARANGON_ICO = 'https://api.dofusdb.fr/img/items/50733.png';
-  var CHASSE_ARME_ICO = 'https://api.dofusdu.de/dofus3/v1/img/item/78059-64.png';
-  var CHASSEUR200_ICO = 'https://api.dofusdu.de/dofus3/v1/img/item/20014-64.png';
+var SKIN_ICO = 'https://api.dofusdb.fr/img/items/16944.png'; // Perruque Bellaphone
+var CHASSEUR_ICO = 'https://api.dofusdu.de/dofus3/v1/img/item/78059-64.png'; // Rune de chasse
+var CHASSEUR_MAX = 200; // métier Chasseur, niveau par compte
 
 // Parchotage : 6 caractéristiques, de 0 à 100 (ids = clés des données, ne pas renommer)
 var PARCHO_STATS = [
@@ -869,17 +870,31 @@ var PARCHO_STATS = [
 ];
 var PARCHO_MAX = 100;
 
+// Reprise de l'ancienne colonne « Chasseur 200 » (case par perso) : un compte dont au moins un perso
+// était coché démarre au niveau 200. Ancienne et nouvelle donnée sont enregistrées ensemble.
+function migrateChasseur(t){
+  var old=t.chasseur200||{};
+  t.chasseur={};
+  COMPTES.forEach(function(c){
+    if(c.persos.some(function(p){ return old[p.id]===1; })) t.chasseur[c.id]=CHASSEUR_MAX;
+  });
+  delete t.chasseur200;
+}
+
 function getTrackingState(){
   if(!state.tracking) state.tracking={};
   var t=state.tracking;
   if(!t.kamas) t.kamas={};
   if(!t.parchotage) t.parchotage={};
-  // Purge des anciennes colonnes « Full Parcho » et « Justicier » (features supprimées)
+  // Purge des anciennes colonnes « Full Parcho », « Justicier » et « Arme de chasse » (features supprimées)
   delete t.parcho;
   delete t.justicier;
   delete t.lastReset;
+  delete t.armeChasse;
   if(!t.parangon) t.parangon={};
   if(!t.acces) t.acces={};
+  if(!t.skin) t.skin={};
+  if(!t.chasseur) migrateChasseur(t);
   return t;
 }
 
@@ -1089,12 +1104,12 @@ function progInner(done, total){
 function comptePctInner(done, total){
   return '<span class="prog-num">'+Math.round(done*100/total)+'%</span>';
 }
-// Ligne d'un compte : nom (+ % sur téléphone) et % dans la colonne Prog.
-function compteRow(c, prefix, doneFn, total){
+// Ligne d'un compte : nom (+ % sur téléphone), case optionnelle sous la dernière colonne, % dans la colonne Prog.
+function compteRow(c, prefix, doneFn, total, lastCell){
   var cd=c.persos.reduce(function(s,p){ return s+doneFn(p.id); },0);
   var ct=total*c.persos.length;
   return '<tr class="tracking-tr-compte"><td class="tracking-td-name">'+c.name+'<span class="compte-pct" '+prefix+'-cpct="'+c.id+'">'+Math.round(cd*100/ct)+'%</span></td>'
-    +'<td colspan="'+total+'"></td>'
+    +(lastCell?'<td colspan="'+(total-1)+'"></td>'+lastCell:'<td colspan="'+total+'"></td>')
     +'<td class="tracking-td-prog" '+prefix+'-cprog="'+c.id+'">'+comptePctInner(cd,ct)+'</td></tr>';
 }
 function setProgress(prefix, pid, doneFn, total){
@@ -1110,15 +1125,16 @@ function setProgress(prefix, pid, doneFn, total){
   if(pct) pct.textContent=Math.round(cd*100/ct)+'%';
 }
 
-// Tracking : 11 colonnes. Parangon fait = ✓ (parangon obtenu) ou ✕ (Dofus Vulbis déjà obtenu).
+// Tracking : 11 colonnes (8 accès, Parangon, Skin de classe, Chasseur).
+// Parangon fait = ✓ (parangon obtenu) ou ✕ (Dofus Vulbis déjà obtenu). Chasseur fait = compte au niveau 200.
 var TRACKING_TOTAL=ACCES_LIST.length+3;
 function trackingDone(pid){
   var t=getTrackingState();
   var n=0;
   ACCES_LIST.forEach(function(a){ if(t.acces&&t.acces[pid+'_'+a.id]===1) n++; });
   if(t.parangon&&(t.parangon[pid]===2||t.parangon[pid]===3)) n++;
-  if(t.armeChasse&&t.armeChasse[pid]===1) n++;
-  if(t.chasseur200&&t.chasseur200[pid]===1) n++;
+  if(t.skin[pid]===1) n++;
+  if(t.chasseur[compteOfPerso(pid).id]===CHASSEUR_MAX) n++;
   return n;
 }
 function updateTrackingProgress(pid){ setProgress('data-t', pid, trackingDone, TRACKING_TOTAL); }
@@ -1135,26 +1151,26 @@ function renderTracking(){
     h+='<th class="tracking-th-col" title="Accès '+a.name+'"><img src="'+a.icon+'" alt="'+a.name+'" onerror="this.style.opacity=0.2"></th>';
   });
   h+='<th class="tracking-th-col sep" title="Parangon"><img src="'+PARANGON_ICO+'" onerror="this.style.opacity=0.2"></th>';
-  h+='<th class="tracking-th-col" title="Arme de chasse"><img src="'+CHASSE_ARME_ICO+'" onerror="this.style.opacity=0.2"></th>';
-  h+='<th class="tracking-th-col" title="Chasseur 200"><img src="'+CHASSEUR200_ICO+'" onerror="this.style.opacity=0.2"></th>';
+  h+='<th class="tracking-th-col" title="Skin de classe"><img src="'+SKIN_ICO+'" onerror="this.style.opacity=0.2"></th>';
+  h+='<th class="tracking-th-col" title="Chasseur (niveau du compte, 1 à 200)"><img src="'+CHASSEUR_ICO+'" onerror="this.style.opacity=0.2"></th>';
   h+='<th class="tracking-th-prog">Prog.</th>';
   h+='</tr></thead><tbody>';
 
   COMPTES.forEach(function(c){
-    h+=compteRow(c, 'data-t', trackingDone, TRACKING_TOTAL);
+    var vch=t.chasseur[c.id]||0;
+    h+=compteRow(c, 'data-t', trackingDone, TRACKING_TOTAL,
+      '<td class="tracking-td-cell"><input class="'+niveauClass(vch, CHASSEUR_MAX)+'" type="text" inputmode="numeric" maxlength="3" '
+      +'value="'+(vch||'')+'" data-cid="'+c.id+'" title="Niveau Chasseur du compte" '
+      +'onfocus="this.select()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')" onchange="setChasseur(this)"></td>');
     c.persos.forEach(function(p){
       var vpar=(t.parangon&&t.parangon[p.id])||0;
-      var vca=(t.armeChasse&&t.armeChasse[p.id])||0;
-      var vc200=(t.chasseur200&&t.chasseur200[p.id])||0;
+      var vsk=t.skin[p.id]||0;
 
       var parClass='tracking-check'+(vpar===1?' state1':vpar===2?' state2':vpar===3?' state3':'');
       var parIcon=vpar===1?'●':vpar===2?'✓':vpar===3?'✕':'';
 
-      var caClass='tracking-check'+(vca===1?' state2':'');
-      var caIcon=vca===1?'✓':'';
-
-      var c200Class='tracking-check'+(vc200===1?' state2':'');
-      var c200Icon=vc200===1?'✓':'';
+      var skClass='tracking-check'+(vsk===1?' state2':'');
+      var skIcon=vsk===1?'✓':'';
 
       h+='<tr class="tracking-tr-perso">';
       // Nom + icône classe (colonne fixe)
@@ -1169,10 +1185,10 @@ function renderTracking(){
       });
       // Parangon
       h+='<td class="tracking-td-cell sep"><div class="'+parClass+'" data-parpid="'+p.id+'" onclick="cycleParangon(this.dataset.parpid)">'+parIcon+'</div></td>';
-      // Arme de chasse
-      h+='<td class="tracking-td-cell"><div class="'+caClass+'" data-acpid="'+p.id+'" onclick="cycleArmeChasse(this.dataset.acpid)">'+caIcon+'</div></td>';
-      // Chasseur 200
-      h+='<td class="tracking-td-cell"><div class="'+c200Class+'" data-c200pid="'+p.id+'" onclick="cycleChasseur200(this.dataset.c200pid)">'+c200Icon+'</div></td>';
+      // Skin de classe
+      h+='<td class="tracking-td-cell"><div class="'+skClass+'" data-skpid="'+p.id+'" onclick="cycleSkin(this.dataset.skpid)">'+skIcon+'</div></td>';
+      // Chasseur : niveau saisi sur la ligne du compte
+      h+='<td class="tracking-td-cell"></td>';
       // Progression du perso
       h+=progCell(trackingDone(p.id), TRACKING_TOTAL, 'data-t-pprog="'+p.id+'"');
       h+='</tr>';
@@ -1193,7 +1209,8 @@ function parchoDone(pid){
   var p=getTrackingState().parchotage;
   return PARCHO_STATS.reduce(function(n,s){ return n+(p[pid+'_'+s.id]===PARCHO_MAX?1:0); },0);
 }
-function parchoClass(v){ return 'jetons-input'+(v===PARCHO_MAX?' valide':v?' encours':''); }
+// Case à niveau : orange en cours, verte au maximum
+function niveauClass(v, max){ return 'jetons-input'+(v===max?' valide':v?' encours':''); }
 
 function setParchoValue(el){
   var key=el.getAttribute('data-parcho');
@@ -1202,7 +1219,7 @@ function setParchoValue(el){
   getTrackingState().parchotage[key]=v;
   saveState();
   el.value=v||'';
-  el.className=parchoClass(v);
+  el.className=niveauClass(v, PARCHO_MAX);
   setProgress('data-p', pid, parchoDone, PARCHO_STATS.length);
 }
 
@@ -1227,7 +1244,7 @@ function renderParchotageTab(){
         var key=p.id+'_'+s.id;
         var v=vals[key]||0;
         h+='<td class="tracking-td-cell jetons-td-cell">';
-        h+='<input class="'+parchoClass(v)+'" type="text" inputmode="numeric" maxlength="3" ';
+        h+='<input class="'+niveauClass(v, PARCHO_MAX)+'" type="text" inputmode="numeric" maxlength="3" ';
         h+='value="'+(v||'')+'" data-parcho="'+key+'" data-pid="'+p.id+'" ';
         h+='onfocus="this.select()" ';
         h+='oninput="this.value=this.value.replace(/[^0-9]/g,\'\')" ';
@@ -1250,34 +1267,32 @@ function getDofusTrackerState(){
   return state.dofusTracker;
 }
 
-function cycleArmeChasse(pid){
+function cycleSkin(pid){
   var t=getTrackingState();
-  if(!t.armeChasse) t.armeChasse={};
-  var cur=t.armeChasse[pid]||0;
-  t.armeChasse[pid]=(cur+1)%2;
+  var cur=t.skin[pid]||0;
+  t.skin[pid]=(cur+1)%2;
   saveState();
   updateTrackingProgress(pid);
-  var btn=document.querySelector('[data-acpid="'+pid+'"]');
+  var btn=document.querySelector('[data-skpid="'+pid+'"]');
   if(btn){
-    var v=t.armeChasse[pid];
+    var v=t.skin[pid];
     btn.className='tracking-check'+(v===1?' state2':'');
     btn.textContent=v===1?'✓':'';
   }
 }
 
-function cycleChasseur200(pid){
+function setChasseur(el){
   var t=getTrackingState();
-  if(!t.chasseur200) t.chasseur200={};
-  var cur=t.chasseur200[pid]||0;
-  t.chasseur200[pid]=(cur+1)%2;
+  var cid=el.dataset.cid;
+  var v=Math.min(parseInt(el.value,10)||0, CHASSEUR_MAX);
+  if(v) t.chasseur[cid]=v; else delete t.chasseur[cid];
   saveState();
-  updateTrackingProgress(pid);
-  var btn=document.querySelector('[data-c200pid="'+pid+'"]');
-  if(btn){
-    var v=t.chasseur200[pid];
-    btn.className='tracking-check'+(v===1?' state2':'');
-    btn.textContent=v===1?'✓':'';
-  }
+  el.value=v||'';
+  el.className=niveauClass(v, CHASSEUR_MAX);
+  // Le niveau du compte compte pour chacun de ses persos
+  COMPTES.forEach(function(c){
+    if(c.id===cid) c.persos.forEach(function(p){ updateTrackingProgress(p.id); });
+  });
 }
 
 function cycleDofusCell(pid, dofusId){
