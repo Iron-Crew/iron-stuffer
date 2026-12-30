@@ -850,6 +850,7 @@ function renderTodoTab(){
 var KAMAS_ICO = 'https://api.dofusdu.de/dofus3/v1/img/item/81066-64.png';
 
 var ACCES_LIST = [
+  {id:'zuhul',      name:'Zuhul',        icon:'https://api.dofusdb.fr/img/monsters/2694.png'}, // Zuhul le Gardien
   {id:'pandala',    name:'Pandala',      icon:'https://api.dofusdb.fr/img/items/18042.png'}, // Bébé Pandawa
   {id:'otomai',     name:'Otomaï',       icon:'https://api.dofusdb.fr/img/items/82513.png'}, // Fiole d'Otomaï
   {id:'moon',       name:'Île de Moon',  icon:'https://api.dofusdb.fr/img/items/18011.png'}, // Nomoon
@@ -1131,7 +1132,7 @@ function setProgress(prefix, pid, doneFn, total){
   if(pct) pct.textContent=Math.round(cd*100/ct)+'%';
 }
 
-// Tracking : 11 colonnes (8 accès, Parangon, Skin de classe, Chasseur).
+// Tracking : les accès, puis Parangon, Skin de classe et Chasseur.
 // Parangon fait = ✓ (parangon obtenu) ou ✕ (Dofus Vulbis déjà obtenu). Chasseur fait = compte au niveau 200.
 var TRACKING_TOTAL=ACCES_LIST.length+3;
 function trackingDone(pid){
@@ -1181,7 +1182,7 @@ function renderTracking(){
       h+='<tr class="tracking-tr-perso">';
       // Nom + icône classe (colonne fixe)
       h+=persoNameCell(p);
-      // Accès (8 colonnes)
+      // Accès
       ACCES_LIST.forEach(function(a){
         var key=p.id+'_'+a.id;
         var v=(t.acces&&t.acces[key])||0;
