@@ -182,7 +182,8 @@ button{cursor:pointer}
 .jetons-tr-total .jetons-td-total{text-align:center;font-size:0.9rem;font-weight:800;color:var(--gold-text)}
 
 /* ── DOFUS ── */
-#view-dofus{--cell:clamp(34px,2vw,60px)}
+/* 30 colonnes : la colonne des noms est ajustée au plus long nom (texte + icône + marges) */
+#view-dofus{--cell:clamp(34px,2vw,60px);--name-w:calc(6.5rem + var(--cell) * 0.62 + 40px)}
 .dofus-legend{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .dofus-legend-item{display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--text-dim)}
 .dofus-legend-dot{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--chk-border);background:var(--chk-bg);flex-shrink:0}
@@ -238,7 +239,7 @@ button{cursor:pointer}
 /* ── TÉLÉPHONE : menu en bas ── */
 @media (max-width:860px){
   :root{--cell:38px;--name-w:128px}
-  #view-dofus{--cell:36px}
+  #view-dofus{--cell:36px;--name-w:128px}
   /* Les 6 colonnes se partagent la largeur restante, sans défilement horizontal */
   #view-parchotage .jetons-th-col{--col:max(38px,calc((100vw - 152px) / 6));width:var(--col);min-width:var(--col)}
   .app{grid-template-columns:1fr}
@@ -408,7 +409,7 @@ var COMPTES = [
   ]}
 ];
 
-// ── 29 Dofus à tracker ──
+// ── 30 Dofus à tracker ──
 var DOFUS_TRACKER_LIST = [
   {id:'dofawa',       name:'Dofawa',          icon:'https://api.dofusdu.de/dofus3/v1/img/item/23009-64.png'},
   {id:'argente',      name:'Argenté',         icon:'https://api.dofusdu.de/dofus3/v1/img/item/23025-64.png'},
@@ -435,6 +436,7 @@ var DOFUS_TRACKER_LIST = [
   {id:'sylvestre',    name:'Sylvestre',       icon:'https://api.dofusdu.de/dofus3/v1/img/item/23036-64.png'},
   {id:'ozboz',        name:'Dofoozbz',        icon:'https://api.dofusdu.de/dofus3/v1/img/item/23039-64.png'},
   {id:'dolmanax',     name:'Dolmanax',        icon:'https://api.dofusdu.de/dofus3/v1/img/item/23018-64.png'},
+  {id:'source',       name:'Source',          icon:'https://api.dofusdu.de/dofus3/v1/img/item/23040-64.png'},
   {id:'kaliptus',     name:'Kaliptus',        icon:'https://api.dofusdu.de/dofus3/v1/img/item/23010-64.png'},
   {id:'dotruche',     name:'Dotruche',        icon:'https://api.dofusdu.de/dofus3/v1/img/item/23019-64.png'},
   {id:'dokille',      name:'Dokille',         icon:'https://api.dofusdu.de/dofus3/v1/img/item/23017-64.png'},
