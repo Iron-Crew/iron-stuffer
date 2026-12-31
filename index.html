@@ -43,7 +43,8 @@
 
   /* Tailles fluides */
   --cell:clamp(36px,2.8vw,74px);
-  --name-w:clamp(190px,13vw,290px);
+  --class-ico:calc(clamp(34px,2vw,60px) * 0.62);
+  --name-w:calc(6.5rem + var(--class-ico) + 40px); /* plus long nom + icône + marges */
   --side-w:clamp(200px,14vw,260px);
 
   --t-fast:0.15s ease;
@@ -152,7 +153,7 @@ button{cursor:pointer}
 /* Colonne des noms */
 .tracking-td-name{position:sticky;left:0;z-index:2;background:var(--surface);width:var(--name-w);min-width:var(--name-w);max-width:var(--name-w);padding:6px 14px;border-right:1px solid var(--border);border-bottom:1px solid var(--border-soft);text-align:left;overflow:hidden;text-overflow:ellipsis}
 .tracking-td-name-inner{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
-.tracking-td-ico{grid-row:1 / 3;width:calc(var(--cell) * 0.62);height:calc(var(--cell) * 0.62);object-fit:contain;border-radius:8px}
+.tracking-td-ico{grid-row:1 / 3;width:var(--class-ico);height:var(--class-ico);object-fit:contain;border-radius:8px}
 .tracking-td-pname{font-size:0.95rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis}
 .tracking-td-classe{font-size:0.75rem;color:var(--text-dim)}
 
@@ -182,8 +183,7 @@ button{cursor:pointer}
 .jetons-tr-total .jetons-td-total{text-align:center;font-size:0.9rem;font-weight:800;color:var(--gold-text)}
 
 /* ── DOFUS ── */
-/* 30 colonnes : la colonne des noms est ajustée au plus long nom (texte + icône + marges) */
-#view-dofus{--cell:clamp(34px,2vw,60px);--name-w:calc(6.5rem + var(--cell) * 0.62 + 40px)}
+#view-dofus{--cell:clamp(34px,2vw,60px)}
 .dofus-legend{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .dofus-legend-item{display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--text-dim)}
 .dofus-legend-dot{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--chk-border);background:var(--chk-bg);flex-shrink:0}
@@ -239,7 +239,7 @@ button{cursor:pointer}
 /* ── TÉLÉPHONE : menu en bas ── */
 @media (max-width:860px){
   :root{--cell:38px;--name-w:128px}
-  #view-dofus{--cell:36px;--name-w:128px}
+  #view-dofus{--cell:36px}
   /* Les 6 colonnes se partagent la largeur restante, sans défilement horizontal */
   #view-parchotage .jetons-th-col{--col:max(38px,calc((100vw - 152px) / 6));width:var(--col);min-width:var(--col)}
   .app{grid-template-columns:1fr}
@@ -258,7 +258,7 @@ button{cursor:pointer}
   .compte-pct{display:inline}
   .tracking-td-name{padding:4px 8px}
   .tracking-td-name-inner{column-gap:6px}
-  .tracking-td-ico{grid-row:auto}
+  .tracking-td-ico{grid-row:auto;width:calc(var(--cell) * 0.62);height:calc(var(--cell) * 0.62)}
   .tracking-td-pname{font-size:0.8rem}
   .tracking-th-name{padding:0 8px}
   .kamas-section{width:100%}
